@@ -421,7 +421,7 @@ function displayDate(
                         </span>
 
                         <span class="detail-value">
-                            <?= displayValue($asset['finance_owner_department'] ?? null) ?>
+                            <?= displayValue($asset['department_name'] ?? null) ?>
                         </span>
                     </div>
 
@@ -2717,13 +2717,18 @@ function displayDate(
                                     Destination Department
                                 </label>
 
-                                <input type="text" class="form-control" id="destination_department_name"
-                                    name="destination_department_name" maxlength="150"
-                                    placeholder="Enter destination department" />
+                                <select class="form-select" id="destination_department_name"
+                                    name="destination_department_name">
+                                    <option value="">Keep current department</option>
+                                    <?php foreach ($referenceDataService->getDepartments() as $transferDepartment): ?>
+                                        <option value="<?= e((string) $transferDepartment['name']) ?>">
+                                            <?= e((string) $transferDepartment['name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
 
                                 <div class="form-text">
-                                    Leave blank to keep the current department. Enter a new name to create a department if
-                                    it does not already exist.
+                                    Leave as is to keep the current department.
                                 </div>
                             </div>
 

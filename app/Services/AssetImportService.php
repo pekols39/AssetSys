@@ -45,6 +45,27 @@ class AssetImportService
         'LOCATION',
     ];
 
+    /**
+     * Finance workbook status words mapped to the AssetSys statuses that the
+     * lifecycle workflows understand (assign, transfer, disposal, dashboard).
+     * Values not listed here are still matched or created automatically.
+     */
+    private const FINANCE_STATUS_ALIASES = [
+        'INSTALLED' => 'In Use',
+        'IN USE' => 'In Use',
+        'DISPOSE' => 'Disposed',
+        'DISPOSED' => 'Disposed',
+        'FOR DISPOSAL' => 'For Disposal',
+        'DEFECTIVE' => 'Damaged',
+        'DAMAGED' => 'Damaged',
+        'ITD SPARE' => 'Available',
+        'SPARE' => 'Available',
+        'PULL OUT' => 'Available',
+        'PULLOUT' => 'Available',
+        'PULL-OUT' => 'Available',
+        'AVAILABLE' => 'Available',
+    ];
+
     public function __construct()
     {
         $this->db = Database::connection();
@@ -450,8 +471,9 @@ class AssetImportService
 
     /**
      * Create AssetSys assets from a reviewed staging batch.
-     * Finance reference text is retained in dedicated columns; no department,
-     * location, supplier, FFE number, or Finance code is auto-normalized.
+     * Finance reference text is retained in dedicated columns. department_id is
+     * set only when the workbook value matches an existing department exactly;
+     * location, supplier, FFE number and Finance code are not normalized.
      */
     public function processBatch(int $batchId, int $userId): array
     {
@@ -506,7 +528,7 @@ class AssetImportService
                     finance_price_text, finance_date_purchase_text
                 ) VALUES (
                     :asset_code, NULL, NULL, :category_id,
-                    NULL, :asset_name, NULL, :purchase_date,
+                    :department_id, :asset_name, NULL, :purchase_date,
                     :purchase_cost, NULL, 0,
                     \'straight_line\', :current_book_value, :status_id,
                     NULL, :created_by,
@@ -542,11 +564,21 @@ class AssetImportService
                     $categoryName = $sourceCategory !== '' ? $sourceCategory : 'UNCATEGORIZED';
 
                     $sourceStatus = trim((string) ($values['Status'] ?? ''));
-                    $statusName = $sourceStatus !== '' ? $sourceStatus : 'AVAILABLE';
+                    $statusKey = strtoupper((string) preg_replace('/\s+/', ' ', $sourceStatus));
+                    $statusName = $sourceStatus === ''
+                        ? 'Available'
+                        : (self::FINANCE_STATUS_ALIASES[$statusKey] ?? $sourceStatus);
 
                     // Match existing dropdown values or create missing values automatically.
                     $categoryId = $this->resolveImportReferenceId('asset_categories', $categoryName);
                     $statusId = $this->resolveImportReferenceId('asset_statuses', $statusName);
+
+                    // Set the AssetSys department only when the workbook value is
+                    // exactly an existing department name. No department is created.
+                    $departmentId = $this->matchExistingDepartmentId(
+                        $values['OWNER / DEPARTMENT'] ?? null,
+                        $values['LOCATION (Main)'] ?? null
+                    );
 
                     $assetName = trim((string) ($values['Item name'] ?? ''));
                     if ($assetName === '') {
@@ -576,6 +608,7 @@ class AssetImportService
                     $insertAsset->execute([
                         'asset_code' => $assetCode,
                         'category_id' => (int) $categoryId,
+                        'department_id' => $departmentId,
                         'asset_name' => $assetName,
                         'purchase_date' => $purchaseDate,
                         'purchase_cost' => $financePrice ?? 0.00,
@@ -710,6 +743,32 @@ class AssetImportService
         }
 
         return $id;
+    }
+
+    /** @var array<string,int>|null */
+    private ?array $departmentLookup = null;
+
+    private function matchExistingDepartmentId(mixed ...$candidates): ?int
+    {
+        if ($this->departmentLookup === null) {
+            $this->departmentLookup = [];
+            $rows = $this->db->query(
+                'SELECT id, name FROM departments WHERE is_active = 1 ORDER BY id ASC'
+            )->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as $row) {
+                $key = strtoupper(trim((string) $row['name']));
+                $this->departmentLookup[$key] ??= (int) $row['id'];
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            $key = strtoupper(trim((string) ($candidate ?? '')));
+            if ($key !== '' && $key !== 'NULL' && isset($this->departmentLookup[$key])) {
+                return $this->departmentLookup[$key];
+            }
+        }
+
+        return null;
     }
 
     private function nextImportAssetCode(): string

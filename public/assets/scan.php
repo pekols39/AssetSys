@@ -171,7 +171,7 @@ $sections = [
     ],
     'Location & Assignment' => [
         'Operational Status' => $asset['status_name'] ?? null,
-        'Department' => $asset['finance_owner_department'] ?? null,
+        'Department' => $asset['department_name'] ?? null,
         'Location' => $asset['location_name'] ?? null,
         'Assigned Employee' => $assignedEmployee !== ''
             ? $assignedEmployee

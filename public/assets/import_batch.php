@@ -107,7 +107,10 @@ $previewHeaders = [
     <div class="alert alert-info">
         <strong>Automatic reference handling:</strong> existing categories and statuses will be reused;
         missing values from the workbook will be added to Asset Dropdown Management during import.
-        Blank Category cells will use <strong>UNCATEGORIZED</strong>; blank Status cells will use <strong>AVAILABLE</strong>.
+        Blank Category cells will use <strong>UNCATEGORIZED</strong>; blank Status cells will use <strong>Available</strong>.
+        Finance statuses are converted to AssetSys statuses: INSTALLED → In Use, DISPOSE → Disposed,
+        DEFECTIVE → Damaged, ITD SPARE / PULL OUT → Available.
+        The responsible department is set only when Owner / Department or Location (Main) exactly matches an existing department.
         Finance Item ID and the original Finance Status are also retained in their dedicated fields.
     </div>
     <div class="card border-0 shadow-sm mb-4">
@@ -125,7 +128,7 @@ $previewHeaders = [
                     <div class="fw-semibold mb-2">Statuses (<?= count($mappingOptions['statuses']) ?> distinct)</div>
                     <div class="small text-muted"><?= e(implode(', ', array_filter($mappingOptions['statuses'], static fn ($value) => $value !== '__BLANK__'))) ?></div>
                     <?php if (($mappingOptions['blank_status_rows'] ?? 0) > 0): ?>
-                        <div class="small text-warning mt-1"><?= number_format((int) $mappingOptions['blank_status_rows']) ?> blank row(s) → AVAILABLE</div>
+                        <div class="small text-warning mt-1"><?= number_format((int) $mappingOptions['blank_status_rows']) ?> blank row(s) → Available</div>
                     <?php endif; ?>
                 </div>
             </div>

@@ -50,27 +50,31 @@ if (!$authorization->canAccessAsset((int) $assetId)) {
 
 $sourceDepartmentId = (int) ($asset['department_id'] ?? 0);
 
-if ($sourceDepartmentId <= 0) {
-    http_response_code(409);
-    exit('The asset must have a current responsible department before it can be transferred.');
-}
+/*
+ * Imported Finance inventory rows have no AssetSys department yet.
+ * For those assets this request sets the first responsible department,
+ * still through Asset Manager approval.
+ */
+$sourceDepartmentName = 'Not yet assigned';
 
-$sourceDepartmentStmt = \App\Core\Database::connection()->prepare(
-    'SELECT name
-     FROM departments
-     WHERE id = :department_id
-     LIMIT 1'
-);
+if ($sourceDepartmentId > 0) {
+    $sourceDepartmentStmt = \App\Core\Database::connection()->prepare(
+        'SELECT name
+         FROM departments
+         WHERE id = :department_id
+         LIMIT 1'
+    );
 
-$sourceDepartmentStmt->execute([
-    'department_id' => $sourceDepartmentId,
-]);
+    $sourceDepartmentStmt->execute([
+        'department_id' => $sourceDepartmentId,
+    ]);
 
-$sourceDepartmentName = $sourceDepartmentStmt->fetchColumn();
+    $sourceDepartmentName = $sourceDepartmentStmt->fetchColumn();
 
-if ($sourceDepartmentName === false) {
-    http_response_code(409);
-    exit('The asset’s current department could not be found.');
+    if ($sourceDepartmentName === false) {
+        http_response_code(409);
+        exit('The asset’s current department could not be found.');
+    }
 }
 
 $departmentStmt = \App\Core\Database::connection()->prepare(
@@ -190,13 +194,21 @@ require_once dirname(__DIR__) . '/includes/app_header.php';
                     <span class="text-danger">*</span>
                 </label>
 
-                <input type="text" id="destination_department_name" name="destination_department_name"
-                    class="form-control" maxlength="150" required autocomplete="organization"
-                    placeholder="Enter the receiving department">
+                <select id="destination_department_name" name="destination_department_name"
+                    class="form-select" required>
+                    <option value="">Select the receiving department</option>
+                    <?php foreach ($departments as $department): ?>
+                        <?php if ((int) $department['id'] === $sourceDepartmentId) {
+                            continue;
+                        } ?>
+                        <option value="<?= e((string) $department['name']) ?>">
+                            <?= e((string) $department['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
 
                 <div class="form-text">
-                    Enter the department responsible for this asset.
-                    The destination does not need an AssetSys user account.
+                    Select the department that will be responsible for this asset.
                 </div>
             </div>
 
