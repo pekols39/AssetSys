@@ -66,6 +66,8 @@ docker-compose.override.yml
 /tools/niimbot/test-label.png
 /tools/niimbot/*.log
 /tools/niimbot/agent-config.json
+tools/niimbot/agent-config.local-backup.json
+tools/niimbot/logs/
 
 # NIIMBOT generated files
 __pycache__/
