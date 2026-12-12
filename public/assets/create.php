@@ -48,7 +48,7 @@ require_once dirname(__DIR__) . '/includes/app_header.php';
     <div class="card-header bg-white py-3"><h2 class="h5 mb-0"><i class="fa-solid fa-clipboard-list text-teal me-2"></i>Official Asset Information</h2><p class="text-muted small mb-0 mt-1">Enter the information in the same order as the official inventory record.</p></div>
     <div class="card-body"><div class="row g-3">
         <div class="col-md-6"><label class="form-label" for="finance_main_location">1. Location (Main)</label><input class="form-control" id="finance_main_location" name="finance_main_location" maxlength="150" placeholder="Enter main location"></div>
-        <div class="col-md-6"><label class="form-label" for="finance_owner_department">2. Owner / Department <span class="text-danger">*</span></label><input class="form-control" id="finance_owner_department" name="finance_owner_department" maxlength="150" list="departmentOptions" placeholder="Enter or select owner / department" required><datalist id="departmentOptions"><?php foreach ($departments as $department): ?><option value="<?= e($department['name']) ?>"><?php endforeach; ?></datalist><input type="hidden" id="department_name" name="department_name"></div>
+        <div class="col-md-6"><label class="form-label" for="finance_owner_department">2. Owner / Department</label><input class="form-control" id="finance_owner_department" name="finance_owner_department" maxlength="150" placeholder="As written in the inventory (e.g. room or area)"></div>
         <div class="col-md-6"><label class="form-label" for="category_id">3. Category <span class="text-danger">*</span></label><select class="form-select" id="category_id" name="category_id" required><option value="">Select category</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"><?= e($category['name']) ?></option><?php endforeach; ?></select></div>
         <div class="col-md-6"><label class="form-label" for="finance_item_id">4. Item ID</label><input class="form-control" id="finance_item_id" name="finance_item_id" maxlength="100" placeholder="Enter official Item ID"></div>
         <div class="col-md-6"><label class="form-label" for="asset_name">5. Item Name <span class="text-danger">*</span></label><input class="form-control" id="asset_name" name="asset_name" maxlength="200" required placeholder="Enter item name"><input type="hidden" id="finance_item_name" name="finance_item_name"></div>
@@ -65,6 +65,7 @@ require_once dirname(__DIR__) . '/includes/app_header.php';
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white py-3"><h2 class="h5 mb-0"><i class="fa-solid fa-sliders text-teal me-2"></i>Operational Details</h2><p class="text-muted small mb-0 mt-1">These fields support AssetSys assignment, location, condition, and lifecycle workflows.</p></div>
     <div class="card-body"><div class="row g-3">
+        <div class="col-md-4"><label class="form-label" for="department_id">Responsible Department <span class="text-danger">*</span></label><select class="form-select" id="department_id" name="department_id" required><option value="">Select department</option><?php foreach ($departments as $department): ?><option value="<?= (int) $department['id'] ?>"><?= e($department['name']) ?></option><?php endforeach; ?></select><div class="form-text">Used for department transfers, reports and labels.</div></div>
         <div class="col-md-4"><label class="form-label" for="location_name">Current Physical Location</label><select class="form-select" id="location_name" name="location_name"><option value="">Not yet deployed</option><?php foreach ($locations as $location): ?><option value="<?= e($location['name']) ?>"><?= e($location['name']) ?></option><?php endforeach; ?></select></div>
         <div class="col-md-4"><label class="form-label" for="condition_id">Condition</label><select class="form-select" id="condition_id" name="condition_id"><option value="">Select condition</option><?php foreach ($conditions as $condition): ?><option value="<?= (int) $condition['id'] ?>"><?= e($condition['name']) ?></option><?php endforeach; ?></select></div>
         <div class="col-md-4"><label class="form-label" for="assigned_to_name">Assigned Employee</label><input class="form-control" type="text" id="assigned_to_name" name="assigned_to_name" maxlength="150" placeholder="Enter employee name"><div class="form-text">Required only for assets with Assigned status.</div></div>
@@ -92,8 +93,6 @@ require_once dirname(__DIR__) . '/includes/app_header.php';
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('assetCreateForm');
-    const owner = document.getElementById('finance_owner_department');
-    const department = document.getElementById('department_name');
     const itemName = document.getElementById('asset_name');
     const financeItemName = document.getElementById('finance_item_name');
     const status = document.getElementById('status_id');
@@ -109,7 +108,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const condition = document.getElementById('condition_id');
     const assignee = document.getElementById('assigned_to_name');
     function sync() {
-        department.value = owner.value.trim();
         financeItemName.value = itemName.value;
         financeStatus.value = status.selectedIndex > 0 ? status.options[status.selectedIndex].text.trim() : '';
         legacyPo.value = po.value;

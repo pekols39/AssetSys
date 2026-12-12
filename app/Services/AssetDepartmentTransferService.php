@@ -91,31 +91,35 @@ class AssetDepartmentTransferService
 
             $this->assertAssetCanTransfer($asset);
 
-            $sourceDepartmentId = (int) ($asset['department_id'] ?? 0);
+            /*
+             * Assets imported from the Finance workbook have no AssetSys
+             * department yet. A request for such an asset sets its first
+             * responsible department; source_department_id is stored as NULL.
+             */
+            $sourceDepartmentId = !empty($asset['department_id'])
+                ? (int) $asset['department_id']
+                : null;
 
-            if ($sourceDepartmentId <= 0) {
-                throw new RuntimeException(
-                    'The asset must have a current responsible department before a transfer can be requested.'
+            if ($sourceDepartmentId !== null) {
+                // The current department may be inactive: moving an asset out
+                // of an inactive department must still be possible.
+                $sourceStmt = $this->db->prepare(
+                    'SELECT id
+                     FROM departments
+                     WHERE id = :department_id
+                     LIMIT 1
+                     FOR UPDATE'
                 );
-            }
 
-            $sourceStmt = $this->db->prepare(
-                'SELECT id
-                 FROM departments
-                 WHERE id = :department_id
-                   AND is_active = 1
-                 LIMIT 1
-                 FOR UPDATE'
-            );
+                $sourceStmt->execute([
+                    'department_id' => $sourceDepartmentId,
+                ]);
 
-            $sourceStmt->execute([
-                'department_id' => $sourceDepartmentId,
-            ]);
-
-            if ($sourceStmt->fetchColumn() === false) {
-                throw new RuntimeException(
-                    'The asset’s current department does not exist or is inactive.'
-                );
+                if ($sourceStmt->fetchColumn() === false) {
+                    throw new RuntimeException(
+                        'The asset’s current department does not exist.'
+                    );
+                }
             }
 
             $destinationStmt = $this->db->prepare(
@@ -316,8 +320,9 @@ class AssetDepartmentTransferService
                 $asset['department_id'] ?? 0
             );
 
+            // 0 means the request set the asset's first department.
             if (
-                $sourceDepartmentId <= 0
+                $sourceDepartmentId < 0
                 || $destinationDepartmentId <= 0
                 || $sourceDepartmentId === $destinationDepartmentId
             ) {
@@ -351,18 +356,32 @@ class AssetDepartmentTransferService
                 );
             }
 
-            $assetStmt = $this->db->prepare(
-                'UPDATE assets
-                 SET department_id = :department_id
-                 WHERE id = :asset_id
-                   AND department_id = :source_department_id'
-            );
+            if ($sourceDepartmentId === 0) {
+                $assetStmt = $this->db->prepare(
+                    'UPDATE assets
+                     SET department_id = :department_id
+                     WHERE id = :asset_id
+                       AND department_id IS NULL'
+                );
 
-            $assetStmt->execute([
-                'department_id' => $destinationDepartmentId,
-                'asset_id' => $assetId,
-                'source_department_id' => $sourceDepartmentId,
-            ]);
+                $assetStmt->execute([
+                    'department_id' => $destinationDepartmentId,
+                    'asset_id' => $assetId,
+                ]);
+            } else {
+                $assetStmt = $this->db->prepare(
+                    'UPDATE assets
+                     SET department_id = :department_id
+                     WHERE id = :asset_id
+                       AND department_id = :source_department_id'
+                );
+
+                $assetStmt->execute([
+                    'department_id' => $destinationDepartmentId,
+                    'asset_id' => $assetId,
+                    'source_department_id' => $sourceDepartmentId,
+                ]);
+            }
 
             if ($assetStmt->rowCount() !== 1) {
                 throw new RuntimeException(
@@ -393,7 +412,7 @@ class AssetDepartmentTransferService
                 description: 'Department-transfer request approved successfully.',
                 oldValues: [
                     'asset_id' => $assetId,
-                    'department_id' => $sourceDepartmentId,
+                    'department_id' => $sourceDepartmentId > 0 ? $sourceDepartmentId : null,
                     'request_status' => 'pending',
                 ],
                 newValues: [

@@ -77,18 +77,10 @@ class AssetTransferService
         }
 
         /*
-         * Ensure the asset has a valid department.
-         * This method does not change the asset's department.
+         * Assets imported from the Finance workbook may not have a
+         * department yet. A physical location move does not depend on
+         * the department, so a missing department no longer blocks it.
          */
-        $assetDepartmentId = isset($asset['department_id'])
-            ? (int) $asset['department_id']
-            : 0;
-
-        if ($assetDepartmentId <= 0) {
-            throw new RuntimeException(
-                'The asset must belong to a valid department before it can be transferred.'
-            );
-        }
     }
     public function transfer(
         int $assetId,
@@ -204,7 +196,9 @@ class AssetTransferService
                 );
             }
 
-            $fromDepartmentId = (int) $asset['department_id'];
+            $fromDepartmentId = !empty($asset['department_id'])
+                ? (int) $asset['department_id']
+                : null;
 
             $fromLocationId = !empty($asset['location_id'])
                 ? (int) $asset['location_id']
@@ -239,26 +233,21 @@ class AssetTransferService
 
                 $department = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                if ($department) {
-                    if (!(int) $department['is_active']) {
-                        throw new RuntimeException(
-                            'The destination department is inactive.'
-                        );
-                    }
-
-                    $toDepartmentId = (int) $department['id'];
-                } else {
-                    $stmt = $this->db->prepare(
-                        'INSERT INTO departments (name, is_active)
-                         VALUES (:name, 1)'
+                if (!$department) {
+                    // Do not create departments from typed text; that produced
+                    // duplicates such as HR / Human Resources and IT / IT Department.
+                    throw new RuntimeException(
+                        'Select an existing department. New departments are added in Asset Dropdown Management.'
                     );
-
-                    $stmt->execute([
-                        'name' => $destinationDepartmentName,
-                    ]);
-
-                    $toDepartmentId = (int) $this->db->lastInsertId();
                 }
+
+                if (!(int) $department['is_active']) {
+                    throw new RuntimeException(
+                        'The destination department is inactive.'
+                    );
+                }
+
+                $toDepartmentId = (int) $department['id'];
             }
 
             /*

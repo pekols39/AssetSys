@@ -25,15 +25,16 @@ class AssetDepartmentTransfer
      */
     public function createPendingRequest(
         int $assetId,
-        int $sourceDepartmentId,
+        ?int $sourceDepartmentId,
         int $destinationDepartmentId,
         string $destinationDepartmentName,
         int $requestedBy,
         string $requestReason
     ): int {
+        // A NULL source means the asset has no department yet (first assignment).
         if (
             $assetId <= 0
-            || $sourceDepartmentId <= 0
+            || ($sourceDepartmentId !== null && $sourceDepartmentId <= 0)
             || $destinationDepartmentId <= 0
             || $sourceDepartmentId === $destinationDepartmentId
             || $requestedBy <= 0
@@ -510,8 +511,10 @@ class AssetDepartmentTransfer
                 a.asset_tag,
                 a.asset_name,
 
-                source_department.name
-                    AS source_department_name,
+                COALESCE(
+                    source_department.name,
+                    \'Not yet assigned\'
+                ) AS source_department_name,
 
                 COALESCE(
                     destination_department.name,

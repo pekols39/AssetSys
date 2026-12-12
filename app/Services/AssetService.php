@@ -78,8 +78,16 @@ class AssetService
             throw new RuntimeException('Invalid creator.');
         }
 
+        // The AssetSys department is chosen from existing departments.
+        // "Owner / Department" from the Finance workbook is free text (often a
+        // room or area) and is stored only in finance_owner_department.
+        $requestedDepartmentId = filter_var(
+            $data['department_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
         $departmentName = trim(
-            (string) ($data['department_name'] ?? $data['finance_owner_department'] ?? '')
+            (string) ($data['department_name'] ?? '')
         );
 
         $locationName = trim(
@@ -90,8 +98,8 @@ class AssetService
             (string) ($data['assigned_to_name'] ?? '')
         );
 
-        if ($departmentName === '') {
-            throw new RuntimeException('Department is required.');
+        if (($requestedDepartmentId === false || $requestedDepartmentId <= 0) && $departmentName === '') {
+            throw new RuntimeException('Responsible department is required.');
         }
 
         if (mb_strlen($departmentName) > 150) {
@@ -115,10 +123,14 @@ class AssetService
         $this->db->beginTransaction();
 
         try {
-            $data['department_id'] = $this->resolveOrCreateNamedRecord(
-                'departments',
+            $data['department_id'] = $this->resolveExistingDepartmentId(
+                $requestedDepartmentId !== false ? (int) $requestedDepartmentId : 0,
                 $departmentName
             );
+
+            $departmentName = (string) $this->db->query(
+                'SELECT name FROM departments WHERE id = ' . (int) $data['department_id']
+            )->fetchColumn();
 
             $data['location_id'] = $locationName === ''
                 ? null
@@ -742,6 +754,50 @@ class AssetService
                 'Only the Property Custodian may edit assets.'
             );
         }
+    }
+
+    /**
+     * Resolve an existing, active department by ID or (legacy callers) by name.
+     * Departments are never created here.
+     */
+    private function resolveExistingDepartmentId(
+        int $departmentId,
+        string $departmentName
+    ): int {
+        if ($departmentId > 0) {
+            $stmt = $this->db->prepare(
+                'SELECT id, is_active
+                 FROM departments
+                 WHERE id = :id
+                 LIMIT 1'
+            );
+            $stmt->execute(['id' => $departmentId]);
+        } else {
+            $stmt = $this->db->prepare(
+                'SELECT id, is_active
+                 FROM departments
+                 WHERE LOWER(TRIM(name)) = LOWER(TRIM(:name))
+                 ORDER BY is_active DESC, id ASC
+                 LIMIT 1'
+            );
+            $stmt->execute(['name' => $departmentName]);
+        }
+
+        $record = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$record) {
+            throw new RuntimeException(
+                'Select an existing responsible department.'
+            );
+        }
+
+        if ((int) $record['is_active'] !== 1) {
+            throw new RuntimeException(
+                'The selected department is inactive.'
+            );
+        }
+
+        return (int) $record['id'];
     }
 
     /**
