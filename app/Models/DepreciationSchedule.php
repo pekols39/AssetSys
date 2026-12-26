@@ -137,6 +137,24 @@ class DepreciationSchedule
         return $result ?: false;
     }
 
+    /**
+     * Latest schedule of an asset: the active one first,
+     * otherwise the most recent completed or cancelled one.
+     */
+    public function getCurrentByAssetId(
+        int $assetId
+    ): array|false {
+        $active = $this->getActiveByAssetId($assetId);
+
+        if ($active) {
+            return $active;
+        }
+
+        $schedules = $this->getByAssetId($assetId);
+
+        return $schedules[0] ?? false;
+    }
+
     public function getAll(): array
     {
         $sql = "

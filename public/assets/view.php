@@ -142,7 +142,7 @@ $documentHistory =
     $documentModel->getByAssetId((int) $asset['id']);
 
 $depreciationSchedule =
-    $depreciationScheduleModel->getActiveByAssetId(
+    $depreciationScheduleModel->getCurrentByAssetId(
         (int) $asset['id']
     );
 

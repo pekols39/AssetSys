@@ -44,6 +44,10 @@ if (!$asset) {
     exit('Asset not found.');
 }
 
+$hasDepreciationSchedule =
+    (new \App\Models\DepreciationSchedule())
+        ->getCurrentByAssetId((int) $asset['id']) !== false;
+
 $categories = $referenceDataService->getAssetCategories();
 $statuses = $referenceDataService->getAssetStatuses();
 $conditions = $referenceDataService->getAssetConditions();
@@ -180,6 +184,16 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('change', sync);
     form.addEventListener('submit', sync);
     sync();
+
+    const hasSchedule = <?= $hasDepreciationSchedule ? 'true' : 'false' ?>;
+    if (hasSchedule) {
+        ['finance_price_text', 'useful_life_years', 'salvage_value'].forEach(function (id) {
+            const field = document.getElementById(id);
+            field.readOnly = true;
+            field.classList.add('bg-light');
+            field.title = 'Locked: this asset has a depreciation schedule.';
+        });
+    }
 });
 </script>
 <?php require_once dirname(__DIR__) . '/includes/app_footer.php'; ?>
