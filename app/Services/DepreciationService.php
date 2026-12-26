@@ -80,15 +80,43 @@ class DepreciationService
             );
         }
 
-        $activeSchedule =
+        $existingSchedule =
             $this->scheduleModel
-                ->getActiveByAssetId(
+                ->getCurrentByAssetId(
                     $assetId
                 );
 
-        if ($activeSchedule) {
+        if ($existingSchedule) {
             throw new RuntimeException(
-                'This asset already has an active depreciation schedule.'
+                'This asset already has a depreciation schedule ('
+                . $existingSchedule['schedule_status']
+                . '). A second schedule cannot be created.'
+            );
+        }
+
+        $assetStatus = strtolower(
+            trim((string) ($asset['status_name'] ?? ''))
+        );
+
+        if (
+            in_array(
+                $assetStatus,
+                ['disposed', 'for disposal', 'lost', 'retired'],
+                true
+            )
+        ) {
+            throw new RuntimeException(
+                'A depreciation schedule cannot be created for an asset that is '
+                . $assetStatus . '.'
+            );
+        }
+
+        if (
+            (float) ($asset['purchase_cost'] ?? 0)
+            <= (float) ($asset['salvage_value'] ?? 0)
+        ) {
+            throw new RuntimeException(
+                'Purchase cost must be greater than the salvage value.'
             );
         }
 
@@ -858,6 +886,11 @@ class DepreciationService
             $scheduleId
         );
 
+        $today = $this->applyDisposalCutoff(
+            $today,
+            (int) $schedule['asset_id']
+        );
+
         $periods = [];
         $nextPeriod = null;
         $completed = false;
@@ -1049,7 +1082,8 @@ class DepreciationService
     public function postNextEntry(
         int $scheduleId,
         int $postedBy,
-        bool $automated = false
+        bool $automated = false,
+        bool $forDisposal = false
     ): int {
         if ($scheduleId <= 0) {
             throw new RuntimeException(
@@ -1147,9 +1181,13 @@ class DepreciationService
             }
 
             if (!$automated) {
-                $this->authorizeAssetAccess(
-                    $asset
-                );
+                if ($forDisposal) {
+                    $this->authorizeDisposalPosting($assetId);
+                } else {
+                    $this->authorizeAssetAccess(
+                        $asset
+                    );
+                }
 
                 if (
                     (int) \App\Core\Auth::id()
@@ -1334,6 +1372,15 @@ class DepreciationService
 
             $today =
                 new \DateTimeImmutable('today');
+
+            if (
+                $today >= $eligibleOn
+                && $this->applyDisposalCutoff($today, $assetId) < $eligibleOn
+            ) {
+                throw new DepreciationPeriodNotDueException(
+                    'Depreciation stops at the disposal date of this asset.'
+                );
+            }
 
             if ($today < $eligibleOn) {
                 throw new DepreciationPeriodNotDueException(
@@ -1757,5 +1804,184 @@ class DepreciationService
             );
 
         return $result ?: false;
+    }
+    /**
+     * Limit posting to periods that ended on or before the disposal date.
+     *
+     * Rejected or cancelled disposal requests are ignored, so the
+     * skipped periods are posted again on the next run.
+     */
+    private function applyDisposalCutoff(
+        \DateTimeImmutable $today,
+        int $assetId
+    ): \DateTimeImmutable {
+        $stmt = $this->db->prepare(
+            "
+            SELECT disposal_date
+            FROM asset_disposals
+            WHERE asset_id = :asset_id
+              AND disposal_status IN ('pending', 'approved', 'completed')
+            ORDER BY id DESC
+            LIMIT 1
+            "
+        );
+
+        $stmt->execute([
+            ':asset_id' => $assetId,
+        ]);
+
+        $disposalDate = $stmt->fetchColumn();
+
+        if ($disposalDate === false || $disposalDate === null) {
+            return $today;
+        }
+
+        $cutoff = (
+            new \DateTimeImmutable((string) $disposalDate)
+        )->modify('+1 day');
+
+        return $today < $cutoff ? $today : $cutoff;
+    }
+
+    /**
+     * The Property Custodian may post the remaining periods only
+     * while completing an approved disposal.
+     */
+    private function authorizeDisposalPosting(int $assetId): void
+    {
+        if (!$this->authorization->isPropertyCustodian()) {
+            throw new RuntimeException(
+                'Only the Property Custodian can complete a disposal.'
+            );
+        }
+
+        $stmt = $this->db->prepare(
+            "
+            SELECT id
+            FROM asset_disposals
+            WHERE asset_id = :asset_id
+              AND disposal_status = 'approved'
+            LIMIT 1
+            "
+        );
+
+        $stmt->execute([
+            ':asset_id' => $assetId,
+        ]);
+
+        if ($stmt->fetchColumn() === false) {
+            throw new RuntimeException(
+                'This asset has no approved disposal request.'
+            );
+        }
+    }
+
+    /**
+     * Post every period that ended on or before the disposal date.
+     */
+    public function postUntilDisposal(
+        int $assetId,
+        int $userId
+    ): void {
+        while (true) {
+            $schedule = $this->scheduleModel->getActiveByAssetId($assetId);
+
+            if (
+                !$schedule
+                || (float) $schedule['accumulated_depreciation']
+                >= (float) $schedule['depreciable_amount']
+            ) {
+                return;
+            }
+
+            try {
+                $this->postNextEntry(
+                    (int) $schedule['id'],
+                    $userId,
+                    false,
+                    true
+                );
+            } catch (DepreciationPeriodNotDueException $e) {
+                return;
+            }
+        }
+    }
+    /**
+     * Cancel the active schedule of a disposed asset and return
+     * its final values. Must run inside the disposal transaction.
+     */
+    public function closeForDisposal(int $assetId): array
+    {
+        if (!$this->db->inTransaction()) {
+            throw new RuntimeException(
+                'The schedule must be closed inside the disposal transaction.'
+            );
+        }
+
+        $stmt = $this->db->prepare(
+            '
+            SELECT *
+            FROM depreciation_schedules
+            WHERE asset_id = :asset_id
+            ORDER BY id DESC
+            LIMIT 1
+            FOR UPDATE
+            '
+        );
+
+        $stmt->execute([
+            ':asset_id' => $assetId,
+        ]);
+
+        $schedule = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($schedule && $schedule['schedule_status'] === 'active') {
+            $update = $this->db->prepare(
+                "
+                UPDATE depreciation_schedules
+                SET schedule_status = 'cancelled'
+                WHERE id = :id
+                "
+            );
+
+            $update->execute([
+                ':id' => (int) $schedule['id'],
+            ]);
+
+            (new AuditLogService())->log(
+                action: 'cancel_depreciation_schedule',
+                module: 'depreciation',
+                entityType: 'depreciation_schedule',
+                entityId: (int) $schedule['id'],
+                description: 'Depreciation schedule stopped because the asset was disposed.',
+                oldValues: ['schedule_status' => 'active'],
+                newValues: [
+                    'asset_id' => $assetId,
+                    'schedule_status' => 'cancelled',
+                    'accumulated_depreciation' =>
+                        $schedule['accumulated_depreciation'],
+                    'current_book_value' =>
+                        $schedule['current_book_value'],
+                ]
+            );
+        }
+
+        $asset = $this->assetModel->findById($assetId);
+
+        if (!$asset) {
+            throw new RuntimeException('Asset not found.');
+        }
+
+        $bookValue = $this->toMoney($asset['current_book_value'] ?? 0);
+
+        return [
+            'accumulated_depreciation' => $schedule
+                ? $this->toMoney($schedule['accumulated_depreciation'])
+                : max(
+                    0,
+                    $this->toMoney($asset['purchase_cost'] ?? 0) - $bookValue
+                ),
+            'book_value' => $bookValue,
+        ];
     }
 }

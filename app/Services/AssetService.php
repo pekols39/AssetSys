@@ -279,10 +279,19 @@ class AssetService
                 'condition_id',
                 'assigned_to_user_id',
                 'assigned_to_name',
-                'finance_item_id', 'finance_item_name', 'finance_ffe_number', 'finance_code',
-                'finance_main_location', 'finance_owner_department', 'finance_status',
-                'finance_supplier', 'finance_po_number', 'finance_location', 'finance_price',
-                'finance_price_text', 'finance_date_purchase_text',
+                'finance_item_id',
+                'finance_item_name',
+                'finance_ffe_number',
+                'finance_code',
+                'finance_main_location',
+                'finance_owner_department',
+                'finance_status',
+                'finance_supplier',
+                'finance_po_number',
+                'finance_location',
+                'finance_price',
+                'finance_price_text',
+                'finance_date_purchase_text',
             ];
 
             $auditValues = array_intersect_key(
@@ -476,9 +485,30 @@ class AssetService
             'asset_id' => $id,
         ]);
 
-        if ($scheduleStmt->fetchColumn() !== false) {
-            $data['current_book_value'] =
-                $existing['current_book_value'];
+        $hasSchedule = $scheduleStmt->fetchColumn() !== false;
+
+        if ($hasSchedule) {
+            // The schedule was computed from these values,
+            // so an ordinary edit cannot change them.
+            $lockedFields = [
+                'purchase_cost',
+                'finance_price',
+                'finance_price_text',
+                'useful_life_years',
+                'salvage_value',
+                'depreciation_method',
+                'current_book_value',
+            ];
+
+            foreach ($lockedFields as $field) {
+                $data[$field] = $existing[$field] ?? null;
+            }
+        } elseif (
+            (float) $data['purchase_cost']
+            !== (float) $existing['purchase_cost']
+        ) {
+            // No depreciation yet: book value follows the corrected cost.
+            $data['current_book_value'] = $data['purchase_cost'];
         }
 
         $data = $this->validateAndNormalize(
@@ -543,6 +573,20 @@ class AssetService
         ) {
             throw new RuntimeException(
                 'This asset has a protected lifecycle status. Use the appropriate dedicated workflow to manage its lifecycle.'
+            );
+        }
+
+        if (
+            $hasSchedule
+            && $requestedStatus !== $currentStatus
+            && in_array(
+                $requestedStatus,
+                ['disposed', 'for disposal'],
+                true
+            )
+        ) {
+            throw new RuntimeException(
+                'This asset has a depreciation schedule. Use Request Disposal instead of changing the status here.'
             );
         }
 
@@ -617,10 +661,19 @@ class AssetService
             'condition_id',
             'assigned_to_user_id',
             'assigned_to_name',
-            'finance_item_id', 'finance_item_name', 'finance_ffe_number', 'finance_code',
-            'finance_main_location', 'finance_owner_department', 'finance_status',
-            'finance_supplier', 'finance_po_number', 'finance_location', 'finance_price',
-            'finance_price_text', 'finance_date_purchase_text',
+            'finance_item_id',
+            'finance_item_name',
+            'finance_ffe_number',
+            'finance_code',
+            'finance_main_location',
+            'finance_owner_department',
+            'finance_status',
+            'finance_supplier',
+            'finance_po_number',
+            'finance_location',
+            'finance_price',
+            'finance_price_text',
+            'finance_date_purchase_text',
         ];
 
         $auditOldValues = array_intersect_key(
@@ -1181,8 +1234,8 @@ class AssetService
             ),
             'finance_price_text' => $this->normalizeFinanceText(
                 array_key_exists('finance_price_text', $data)
-                    ? $data['finance_price_text']
-                    : (array_key_exists('finance_price', $data) ? $data['finance_price'] : $purchaseCost),
+                ? $data['finance_price_text']
+                : (array_key_exists('finance_price', $data) ? $data['finance_price'] : $purchaseCost),
                 100
             ),
             'finance_date_purchase_text' => $this->normalizeFinanceText($data['finance_date_purchase_text'] ?? ($data['purchase_date'] ?? null), 100),

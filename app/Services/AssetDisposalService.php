@@ -715,9 +715,27 @@ class AssetDisposalService
             );
         }
 
+        $depreciationService = new DepreciationService();
+
+        // Post the months that ended on or before the disposal date.
+        $depreciationService->postUntilDisposal(
+            (int) $disposal['asset_id'],
+            $completedBy
+        );
+
         $this->db->beginTransaction();
 
         try {
+            // Stop the schedule and record the final book value.
+            $finalValues = $depreciationService->closeForDisposal(
+                (int) $disposal['asset_id']
+            );
+
+            $disposal['accumulated_depreciation'] =
+                $finalValues['accumulated_depreciation'];
+
+            $disposal['book_value_at_disposal'] =
+                $finalValues['book_value'];
             $updated =
                 $this->disposalModel->update(
                     $disposalId,
