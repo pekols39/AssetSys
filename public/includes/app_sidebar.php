@@ -40,6 +40,9 @@ $isDepreciationReport =
 $isDepreciationSchedules =
     str_ends_with($currentPath, '/reports/depreciation_schedules.php');
 
+$isDepreciationSetup =
+    str_ends_with($currentPath, '/reports/depreciation_setup.php');
+
 $isQrScanMonitoring =
     str_ends_with($currentPath, '/reports/qr_scan_monitoring.php');
 
@@ -272,6 +275,18 @@ $isAdministrationAuditTrail =
                     </span>
                     <span class="app-sidebar-link-text">
                         Depreciation Report
+                    </span>
+                </a>
+
+                <a href="<?= e(base_url('/public/reports/depreciation_setup.php')) ?>"
+                    class="app-sidebar-link <?= $isDepreciationSetup ? 'active' : '' ?>">
+
+                    <span class="app-sidebar-link-icon">
+                        <i class="fa-solid fa-file-import"></i>
+                    </span>
+
+                    <span class="app-sidebar-link-text">
+                        Depreciation Setup
                     </span>
                 </a>
 

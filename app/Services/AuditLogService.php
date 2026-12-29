@@ -37,6 +37,39 @@ class AuditLogService
         'session_id',
     ];
 
+    /**
+     * Depreciation amounts are confidential to Finance.
+     * The log keeps who did what and when, without the amounts.
+     */
+    private const HIDDEN_AMOUNT_KEYS = [
+        'accumulated_depreciation',
+        'opening_accumulated_depreciation',
+        'depreciable_amount',
+        'annual_depreciation',
+        'monthly_depreciation',
+        'depreciation_amount',
+        'current_book_value',
+        'book_value_before',
+        'book_value_after',
+        'book_value_at_disposal',
+    ];
+
+    public static function hideAmounts(array $values): array
+    {
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = self::hideAmounts($value);
+            } elseif (
+                $value !== null
+                && in_array((string) $key, self::HIDDEN_AMOUNT_KEYS, true)
+            ) {
+                $values[$key] = '[hidden]';
+            }
+        }
+
+        return $values;
+    }
+
     public function __construct()
     {
         $this->db = Database::connection();
@@ -197,7 +230,9 @@ class AuditLogService
             return null;
         }
 
-        $sanitized = $this->sanitizeValues($values);
+        $sanitized = self::hideAmounts(
+            $this->sanitizeValues($values)
+        );
 
         try {
             return json_encode(

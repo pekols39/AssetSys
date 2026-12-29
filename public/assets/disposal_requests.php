@@ -406,7 +406,11 @@ require_once dirname(__DIR__) . '/includes/app_header.php';
                                     <?= e($historyReason !== '' ? $historyReason : '—') ?>
                                 </td>
                                 <td class="text-end text-nowrap">
-                                    ₱<?= number_format((float) ($disposal['book_value'] ?? 0), 2) ?>
+                                    <?php if ($canReviewDisposals): ?>
+                                        ₱<?= number_format((float) ($disposal['book_value'] ?? 0), 2) ?>
+                                    <?php else: ?>
+                                        <span class="text-muted">Finance only</span>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="text-end text-nowrap">
                                     ₱<?= number_format((float) ($disposal['proceeds'] ?? 0), 2) ?>

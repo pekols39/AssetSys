@@ -47,8 +47,11 @@ $assetsByCategory =
 $assetsByLocation =
     $dashboardService->getAssetsByLocation();
 
-$depreciationByYear =
-    $dashboardService->getDepreciationByYear();
+$canSeeBookValues = $authorization->canAccessAssetMaterialAreas();
+
+$depreciationByYear = $canSeeBookValues
+    ? $dashboardService->getDepreciationByYear()
+    : [];
 
 $maintenanceCosts =
     $dashboardService->getMaintenanceCosts();
@@ -295,10 +298,14 @@ require_once dirname(__DIR__) . '/includes/app_header.php';
                     </div>
 
                     <div class="dashboard-stat-value dashboard-stat-value-money">
-                        ₱<?= number_format(
-                            $summary['current_book_value'],
-                            2
-                        ) ?>
+                        <?php if ($canSeeBookValues): ?>
+                            ₱<?= number_format(
+                                $summary['current_book_value'],
+                                2
+                            ) ?>
+                        <?php else: ?>
+                            <span class="text-muted fs-6">Finance only</span>
+                        <?php endif; ?>
                     </div>
 
                 </div>

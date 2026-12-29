@@ -80,7 +80,9 @@ $decodeValues = static function ($json): ?array {
 
     $decoded = json_decode($json, true);
 
-    return is_array($decoded) ? $decoded : null;
+    return is_array($decoded)
+        ? AuditLogService::hideAmounts($decoded)
+        : null;
 };
 
 $oldValues = $decodeValues($log['old_values']);

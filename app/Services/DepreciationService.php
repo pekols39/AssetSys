@@ -42,7 +42,9 @@ class DepreciationService
     public function createSchedule(
         int $assetId,
         int $createdBy,
-        ?string $startDate = null
+        ?string $startDate = null,
+        float $openingAccumulated = 0.0,
+        ?string $openingAsOf = null
     ): int {
         if ($assetId <= 0) {
             throw new RuntimeException(
@@ -213,10 +215,43 @@ class DepreciationService
                 $annualDepreciation / 12
             );
 
+        $openingAccumulated = $this->toMoney($openingAccumulated);
+
+        if (
+            $openingAccumulated < 0
+            || $openingAccumulated > $depreciableAmount
+        ) {
+            throw new RuntimeException(
+                'Opening accumulated depreciation must be from zero to the depreciable amount.'
+            );
+        }
+
+        if ($openingAccumulated > 0) {
+            $this->validateDate(
+                (string) $openingAsOf,
+                'Opening balance date'
+            );
+
+            if (
+                (new \DateTimeImmutable((string) $openingAsOf))
+                    ->format('Y-m-t') !== $openingAsOf
+            ) {
+                throw new RuntimeException(
+                    'Opening balance date must be the last day of a month.'
+                );
+            }
+        } else {
+            $openingAsOf = null;
+        }
+
         $currentBookValue =
             $this->toMoney(
-                $originalCost
+                $originalCost - $openingAccumulated
             );
+
+        $initialStatus = $openingAccumulated >= $depreciableAmount
+            ? 'completed'
+            : 'active';
 
         $data = [
             'asset_id' =>
@@ -247,19 +282,30 @@ class DepreciationService
                 $monthlyDepreciation,
 
             'accumulated_depreciation' =>
-                0.00,
+                $openingAccumulated,
+
+            'opening_accumulated_depreciation' =>
+                $openingAccumulated,
+
+            'opening_as_of' =>
+                $openingAsOf,
 
             'current_book_value' =>
                 $currentBookValue,
 
             'schedule_status' =>
-                'active',
+                $initialStatus,
 
             'created_by' =>
                 $createdBy,
         ];
 
-        $this->db->beginTransaction();
+        // Bulk setup opens one transaction for all of its schedules.
+        $ownsTransaction = !$this->db->inTransaction();
+
+        if ($ownsTransaction) {
+            $this->db->beginTransaction();
+        }
 
         try {
             $scheduleId =
@@ -315,18 +361,21 @@ class DepreciationService
                     'annual_depreciation' => $annualDepreciation,
                     'monthly_depreciation' => $monthlyDepreciation,
                     'current_book_value' => $currentBookValue,
-                    'schedule_status' => 'active',
+                    'schedule_status' => $initialStatus,
+                    'opening_as_of' => $openingAsOf,
                     'created_by' => $createdBy,
                 ]
             );
 
-            $this->db->commit();
+            if ($ownsTransaction) {
+                $this->db->commit();
+            }
 
             return $scheduleId;
 
         } catch (\Throwable $e) {
 
-            if ($this->db->inTransaction()) {
+            if ($ownsTransaction && $this->db->inTransaction()) {
                 $this->db->rollBack();
             }
 
@@ -484,6 +533,12 @@ class DepreciationService
         \DateTimeImmutable $periodStartDate,
         int $anchorDay
     ): \DateTimeImmutable {
+        // A period that starts on the 1st always covers the whole month.
+        // This keeps calendar months after an opening balance.
+        if ((int) $periodStartDate->format('j') === 1) {
+            $anchorDay = 1;
+        }
+
         $nextMonth =
             $periodStartDate->modify(
                 'first day of next month'
@@ -1726,11 +1781,53 @@ class DepreciationService
                 PDO::FETCH_ASSOC
             );
 
-        return $result ?: false;
+        if ($result) {
+            return $result;
+        }
+
+        // Nothing posted yet: continue after the opening balance, if any.
+        $schedule = $this->scheduleModel->findById($scheduleId);
+
+        return !empty($schedule['opening_as_of'])
+            ? ['period_end' => $schedule['opening_as_of']]
+            : false;
     }
 
     /**
-     * Count posted depreciation periods for a schedule.
+     * Count the months already covered by the opening balance.
+     */
+    private function getOpeningPeriodCount(int $scheduleId): int
+    {
+        $schedule = $this->scheduleModel->findById($scheduleId);
+
+        if (!$schedule || empty($schedule['opening_as_of'])) {
+            return 0;
+        }
+
+        $totalPeriods = (int) round(
+            (float) $schedule['useful_life_years'] * 12
+        );
+
+        $depreciable = (float) $schedule['depreciable_amount'];
+
+        if ($totalPeriods <= 0 || $depreciable <= 0) {
+            return 0;
+        }
+
+        $remaining = $depreciable
+            - (float) $schedule['opening_accumulated_depreciation'];
+
+        // The small allowance absorbs centavo rounding.
+        $remainingPeriods = max(
+            1,
+            (int) ceil($remaining / ($depreciable / $totalPeriods) - 0.05)
+        );
+
+        return max(0, $totalPeriods - $remainingPeriods);
+    }
+
+    /**
+     * Count depreciation periods already covered for a schedule.
      */
     private function getPostedPeriodCount(
         int $scheduleId
@@ -1753,7 +1850,8 @@ class DepreciationService
                 $scheduleId,
         ]);
 
-        return (int) $stmt->fetchColumn();
+        return (int) $stmt->fetchColumn()
+            + $this->getOpeningPeriodCount($scheduleId);
     }
 
 
