@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
     }
-    
+
     const conditionCanvas =
         document.getElementById('assetsByConditionChart');
 
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const label = context.label || 'Condition';
                                 const value = Number(context.raw ?? 0);
 
-                                return `${ label }: ${ value.toLocaleString('en-PH') } assets`;
+                                return `${label}: ${value.toLocaleString('en-PH')} assets`;
                             }
                         }
                     }
@@ -209,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     {
                         label: 'Depreciation',
                         data: alignValues(depreciationData),
+                        hidden: (depreciationData.labels ?? []).length === 0,
                         tension: 0.3,
                         borderWidth: 2,
                         pointRadius: 3,

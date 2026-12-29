@@ -202,6 +202,8 @@ class DepreciationSchedule
                 annual_depreciation,
                 monthly_depreciation,
                 accumulated_depreciation,
+                opening_accumulated_depreciation,
+                opening_as_of,
                 current_book_value,
                 schedule_status,
                 created_by
@@ -216,6 +218,8 @@ class DepreciationSchedule
                 :annual_depreciation,
                 :monthly_depreciation,
                 :accumulated_depreciation,
+                :opening_accumulated_depreciation,
+                :opening_as_of,
                 :current_book_value,
                 :schedule_status,
                 :created_by
@@ -257,6 +261,12 @@ class DepreciationSchedule
 
             ':current_book_value' =>
                 $data['current_book_value'],
+
+            ':opening_accumulated_depreciation' =>
+                $data['opening_accumulated_depreciation'] ?? 0,
+
+            ':opening_as_of' =>
+                $data['opening_as_of'] ?? null,
 
             ':schedule_status' =>
                 $data['schedule_status'],

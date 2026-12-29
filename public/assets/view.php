@@ -277,25 +277,25 @@ function displayDate(
         <div class="d-flex gap-2 flex-wrap">
 
             <?php if ($authorization->canManageAssets()): ?>
-            <a href="<?= e(
-                base_url(
-                    '/public/assets/qr.php?asset_id='
-                    . (int) $asset['id']
-                )
-            ) ?>" class="btn btn-outline-primary">
-                <i class="fa-solid fa-qrcode me-1"></i>
-                QR Identity
-            </a>
+                <a href="<?= e(
+                    base_url(
+                        '/public/assets/qr.php?asset_id='
+                        . (int) $asset['id']
+                    )
+                ) ?>" class="btn btn-outline-primary">
+                    <i class="fa-solid fa-qrcode me-1"></i>
+                    QR Identity
+                </a>
 
-            <a href="<?= e(
-                base_url(
-                    '/public/assets/edit.php?id='
-                    . (int) $asset['id']
-                )
-            ) ?>" class="btn btn-primary">
-                <i class="fa-solid fa-pen-to-square me-1"></i>
-                Edit Asset
-            </a>
+                <a href="<?= e(
+                    base_url(
+                        '/public/assets/edit.php?id='
+                        . (int) $asset['id']
+                    )
+                ) ?>" class="btn btn-primary">
+                    <i class="fa-solid fa-pen-to-square me-1"></i>
+                    Edit Asset
+                </a>
             <?php endif; ?>
 
             <a href="<?= e(base_url('/public/assets/')) ?>" class="btn btn-outline-secondary">
@@ -368,19 +368,37 @@ function displayDate(
 
                 <div class="card-body">
 
-                    <div class="detail-row"><span class="detail-label">Location (Main)</span><span class="detail-value"><?= displayValue($asset['finance_main_location'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Owner / Department</span><span class="detail-value"><?= displayValue($asset['finance_owner_department'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Category</span><span class="detail-value"><?= displayValue($asset['category_name'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Asset Code (AssetSys)</span><span class="detail-value asset-code"><?= displayValue($asset['asset_code'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Item ID</span><span class="detail-value"><?= displayValue($asset['finance_item_id'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Item Name</span><span class="detail-value"><?= displayValue($asset['finance_item_name'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">FFE Number</span><span class="detail-value"><?= displayValue($asset['finance_ffe_number'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Code</span><span class="detail-value"><?= displayValue($asset['finance_code'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><?= displayValue($asset['finance_status'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Supplier</span><span class="detail-value"><?= displayValue($asset['finance_supplier'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">PO Number</span><span class="detail-value"><?= displayValue($asset['finance_po_number'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Price</span><span class="detail-value"><?= displayValue($asset['finance_price_text'] ?? $asset['finance_price'] ?? null) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Date Purchase</span><span class="detail-value"><?= displayValue($asset['finance_date_purchase_text'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Location (Main)</span><span
+                            class="detail-value"><?= displayValue($asset['finance_main_location'] ?? null) ?></span>
+                    </div>
+                    <div class="detail-row"><span class="detail-label">Owner / Department</span><span
+                            class="detail-value"><?= displayValue($asset['finance_owner_department'] ?? null) ?></span>
+                    </div>
+                    <div class="detail-row"><span class="detail-label">Category</span><span
+                            class="detail-value"><?= displayValue($asset['category_name'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Asset Code (AssetSys)</span><span
+                            class="detail-value asset-code"><?= displayValue($asset['asset_code'] ?? null) ?></span>
+                    </div>
+                    <div class="detail-row"><span class="detail-label">Item ID</span><span
+                            class="detail-value"><?= displayValue($asset['finance_item_id'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Item Name</span><span
+                            class="detail-value"><?= displayValue($asset['finance_item_name'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">FFE Number</span><span
+                            class="detail-value"><?= displayValue($asset['finance_ffe_number'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Code</span><span
+                            class="detail-value"><?= displayValue($asset['finance_code'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Status</span><span
+                            class="detail-value"><?= displayValue($asset['finance_status'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Supplier</span><span
+                            class="detail-value"><?= displayValue($asset['finance_supplier'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">PO Number</span><span
+                            class="detail-value"><?= displayValue($asset['finance_po_number'] ?? null) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Price</span><span
+                            class="detail-value"><?= displayValue($asset['finance_price_text'] ?? $asset['finance_price'] ?? null) ?></span>
+                    </div>
+                    <div class="detail-row"><span class="detail-label">Date Purchase</span><span
+                            class="detail-value"><?= displayValue($asset['finance_date_purchase_text'] ?? null) ?></span>
+                    </div>
 
                 </div>
 
@@ -1539,11 +1557,11 @@ function displayDate(
                 </div>
 
                 <?php if ($authorization->canManageAssets()): ?>
-                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                    data-bs-target="#photoUploadModal">
-                    <i class="fa-solid fa-camera me-1"></i>
-                    Upload Photo
-                </button>
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#photoUploadModal">
+                        <i class="fa-solid fa-camera me-1"></i>
+                        Upload Photo
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -1595,28 +1613,28 @@ function displayDate(
                                         <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
 
                                             <?php if ($authorization->canManageAssets()): ?>
-                                            <?php if ((int) $photo['is_primary'] !== 1): ?>
+                                                <?php if ((int) $photo['is_primary'] !== 1): ?>
 
-                                                <button type="button" class="btn btn-sm set-primary-photo-button"
+                                                    <button type="button" class="btn btn-sm set-primary-photo-button"
+                                                        data-photo-id="<?= (int) $photo['id'] ?>">
+                                                        <i class="fa-solid fa-star me-1"></i>
+                                                        Set as Primary
+                                                    </button>
+
+                                                <?php else: ?>
+
+                                                    <span class="badge text-bg-success">
+                                                        <i class="fa-solid fa-star me-1"></i>
+                                                        Primary
+                                                    </span>
+
+                                                <?php endif; ?>
+
+                                                <button type="button" class="btn btn-sm delete-photo-button"
                                                     data-photo-id="<?= (int) $photo['id'] ?>">
-                                                    <i class="fa-solid fa-star me-1"></i>
-                                                    Set as Primary
+                                                    <i class="fa-solid fa-trash me-1"></i>
+                                                    Delete
                                                 </button>
-
-                                            <?php else: ?>
-
-                                                <span class="badge text-bg-success">
-                                                    <i class="fa-solid fa-star me-1"></i>
-                                                    Primary
-                                                </span>
-
-                                            <?php endif; ?>
-
-                                            <button type="button" class="btn btn-sm delete-photo-button"
-                                                data-photo-id="<?= (int) $photo['id'] ?>">
-                                                <i class="fa-solid fa-trash me-1"></i>
-                                                Delete
-                                            </button>
                                             <?php endif; ?>
 
                                         </div>
@@ -1641,11 +1659,11 @@ function displayDate(
                 </h5>
 
                 <?php if ($authorization->canManageAssets()): ?>
-                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                    data-bs-target="#documentUploadModal">
-                    <i class="fa-solid fa-upload me-1"></i>
-                    Upload Document
-                </button>
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#documentUploadModal">
+                        <i class="fa-solid fa-upload me-1"></i>
+                        Upload Document
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -1756,11 +1774,11 @@ function displayDate(
                                                 </a>
 
                                                 <?php if ($authorization->canManageAssets()): ?>
-                                                <button type="button" class="btn btn-sm delete-document-button"
-                                                    data-document-id="<?= (int) $document['id'] ?>">
-                                                    <i class="fa-solid fa-trash me-1"></i>
-                                                    Delete
-                                                </button>
+                                                    <button type="button" class="btn btn-sm delete-document-button"
+                                                        data-document-id="<?= (int) $document['id'] ?>">
+                                                        <i class="fa-solid fa-trash me-1"></i>
+                                                        Delete
+                                                    </button>
                                                 <?php endif; ?>
 
                                             </div>
@@ -1938,14 +1956,15 @@ function displayDate(
                                         </td>
 
                                         <td>
-                                            ₱
-                                            <?= number_format(
-                                                (float) 
-                                                $disposal[
-                                                    'book_value_at_disposal'
-                                                ],
-                                                2
-                                            ) ?>
+                                            <?php if ($authorization->canAccessAssetMaterialAreas()): ?>
+                                                ₱
+                                                <?= number_format(
+                                                    (float) $disposal['book_value_at_disposal'],
+                                                    2
+                                                ) ?>
+                                            <?php else: ?>
+                                                <span class="text-muted">Finance only</span>
+                                            <?php endif; ?>
                                         </td>
 
                                         <td>
@@ -2194,160 +2213,160 @@ function displayDate(
         </div>
 
         <?php if ($authorization->canManageAssets()): ?>
-        <div class="modal fade" id="documentUploadModal" tabindex="-1" aria-labelledby="documentUploadModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable">
-                <div class="modal-content">
+            <div class="modal fade" id="documentUploadModal" tabindex="-1" aria-labelledby="documentUploadModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content">
 
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="documentUploadModalLabel">
-                            <i class="fa-solid fa-file-arrow-up me-2 asset-section-icon"></i>
-                            Upload Document
-                        </h5>
-
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-
-                    <form id="documentUploadForm" action="<?= e(asset('document_upload_process.php')) ?>"
-                        data-delete-action="<?= e(asset('document_delete_process.php')) ?>" method="post"
-                        enctype="multipart/form-data">
-
-                        <div class="modal-body">
-
-                            <input type="hidden" name="asset_id" value="<?= (int) $asset['id'] ?>">
-
-                            <?= Csrf::field() ?>
-
-                            <div class="mb-3">
-                                <label for="documentType" class="form-label">
-                                    Document Type
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <input type="text" class="form-control" id="documentType" name="document_type"
-                                    maxlength="100" placeholder="e.g. Invoice, Warranty, Purchase Order" required>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="documentDescription" class="form-label">
-                                    Description
-                                </label>
-
-                                <textarea class="form-control" id="documentDescription" name="description" rows="3"
-                                    maxlength="255" placeholder="Enter a short description..."></textarea>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="documentFile" class="form-label">
-                                    Document
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <input type="file" class="form-control" id="documentFile" name="document"
-                                    accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-
-                                <div class="form-text">
-                                    Allowed formats: PDF, DOC, DOCX, XLS, XLSX,
-                                    JPG, PNG. Maximum size: 10 MB.
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <div class="modal-footer">
-
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                Cancel
-                            </button>
-
-                            <button type="submit" class="btn btn-primary" id="uploadDocumentButton">
-                                <i class="fa-solid fa-upload me-1"></i>
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="documentUploadModalLabel">
+                                <i class="fa-solid fa-file-arrow-up me-2 asset-section-icon"></i>
                                 Upload Document
-                            </button>
+                            </h5>
 
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
-                    </form>
+                        <form id="documentUploadForm" action="<?= e(asset('document_upload_process.php')) ?>"
+                            data-delete-action="<?= e(asset('document_delete_process.php')) ?>" method="post"
+                            enctype="multipart/form-data">
 
-                </div>
-            </div>
-        </div>
+                            <div class="modal-body">
 
-        <div class="modal fade" id="photoUploadModal" tabindex="-1" aria-labelledby="photoUploadModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
+                                <input type="hidden" name="asset_id" value="<?= (int) $asset['id'] ?>">
 
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="photoUploadModalLabel">
-                            <i class="fa-solid fa-camera me-2"></i>
-                            Upload Asset Photo
-                        </h5>
+                                <?= Csrf::field() ?>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
+                                <div class="mb-3">
+                                    <label for="documentType" class="form-label">
+                                        Document Type
+                                        <span class="text-danger">*</span>
+                                    </label>
 
-                    <form id="photoUploadForm" action="<?= e(asset('photo_upload_process.php')) ?>"
-                        data-primary-action="<?= e(asset('photo_primary_process.php')) ?>"
-                        data-delete-action="<?= e(asset('photo_delete_process.php')) ?>" method="POST"
-                        enctype="multipart/form-data">
-                        <div class="modal-body">
-
-                            <input type="hidden" name="asset_id" value="<?= e((string) $asset['id']) ?>">
-
-                            <?= Csrf::field() ?>
-
-                            <div class="mb-3">
-                                <label for="photoFile" class="form-label">
-                                    Photo <span class="text-danger">*</span>
-                                </label>
-
-                                <input type="file" class="form-control" id="photoFile" name="photo"
-                                    accept="image/jpeg,image/png,image/webp" required>
-
-                                <div class="form-text">
-                                    Accepted formats: JPG, PNG, WEBP.
-                                    Maximum size: 10 MB.
+                                    <input type="text" class="form-control" id="documentType" name="document_type"
+                                        maxlength="100" placeholder="e.g. Invoice, Warranty, Purchase Order" required>
                                 </div>
+
+                                <div class="mb-3">
+                                    <label for="documentDescription" class="form-label">
+                                        Description
+                                    </label>
+
+                                    <textarea class="form-control" id="documentDescription" name="description" rows="3"
+                                        maxlength="255" placeholder="Enter a short description..."></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="documentFile" class="form-label">
+                                        Document
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="file" class="form-control" id="documentFile" name="document"
+                                        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+
+                                    <div class="form-text">
+                                        Allowed formats: PDF, DOC, DOCX, XLS, XLSX,
+                                        JPG, PNG. Maximum size: 10 MB.
+                                    </div>
+                                </div>
+
                             </div>
 
-                            <div class="mb-3">
-                                <label for="photoCaption" class="form-label">
-                                    Caption
-                                </label>
+                            <div class="modal-footer">
 
-                                <input type="text" class="form-control" id="photoCaption" name="caption" maxlength="255"
-                                    placeholder="Optional photo caption">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="submit" class="btn btn-primary" id="uploadDocumentButton">
+                                    <i class="fa-solid fa-upload me-1"></i>
+                                    Upload Document
+                                </button>
+
                             </div>
 
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="1" id="photoIsPrimary"
-                                    name="is_primary">
+                        </form>
 
-                                <label class="form-check-label" for="photoIsPrimary">
-                                    Set as primary photo
-                                </label>
-                            </div>
-
-                        </div>
-
-                        <div class="modal-footer">
-
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                Cancel
-                            </button>
-
-                            <button type="submit" class="btn btn-primary" id="uploadPhotoButton">
-                                <i class="fa-solid fa-upload me-1"></i>
-                                Upload Photo
-                            </button>
-
-                        </div>
-                    </form>
-
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <div class="modal fade" id="photoUploadModal" tabindex="-1" aria-labelledby="photoUploadModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="photoUploadModalLabel">
+                                <i class="fa-solid fa-camera me-2"></i>
+                                Upload Asset Photo
+                            </h5>
+
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <form id="photoUploadForm" action="<?= e(asset('photo_upload_process.php')) ?>"
+                            data-primary-action="<?= e(asset('photo_primary_process.php')) ?>"
+                            data-delete-action="<?= e(asset('photo_delete_process.php')) ?>" method="POST"
+                            enctype="multipart/form-data">
+                            <div class="modal-body">
+
+                                <input type="hidden" name="asset_id" value="<?= e((string) $asset['id']) ?>">
+
+                                <?= Csrf::field() ?>
+
+                                <div class="mb-3">
+                                    <label for="photoFile" class="form-label">
+                                        Photo <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="file" class="form-control" id="photoFile" name="photo"
+                                        accept="image/jpeg,image/png,image/webp" required>
+
+                                    <div class="form-text">
+                                        Accepted formats: JPG, PNG, WEBP.
+                                        Maximum size: 10 MB.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="photoCaption" class="form-label">
+                                        Caption
+                                    </label>
+
+                                    <input type="text" class="form-control" id="photoCaption" name="caption" maxlength="255"
+                                        placeholder="Optional photo caption">
+                                </div>
+
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="1" id="photoIsPrimary"
+                                        name="is_primary">
+
+                                    <label class="form-check-label" for="photoIsPrimary">
+                                        Set as primary photo
+                                    </label>
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="submit" class="btn btn-primary" id="uploadPhotoButton">
+                                    <i class="fa-solid fa-upload me-1"></i>
+                                    Upload Photo
+                                </button>
+
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
 
         <?php endif; ?>
 
@@ -2859,13 +2878,18 @@ function displayDate(
                         </span>
                     </div>
 
-                    <div class="detail-row"><span class="detail-label">Supplier (AssetSys Vendor)</span><span class="detail-value"><?= displayValue($asset['supplier_name']) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Invoice Number</span><span class="detail-value"><?= displayValue($asset['invoice_number']) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Warranty Start</span><span class="detail-value"><?= displayDate($asset['warranty_start']) ?></span></div>
-                    <div class="detail-row"><span class="detail-label">Warranty End</span><span class="detail-value"><?= displayDate($asset['warranty_end']) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Supplier (AssetSys Vendor)</span><span
+                            class="detail-value"><?= displayValue($asset['supplier_name']) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Invoice Number</span><span
+                            class="detail-value"><?= displayValue($asset['invoice_number']) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Warranty Start</span><span
+                            class="detail-value"><?= displayDate($asset['warranty_start']) ?></span></div>
+                    <div class="detail-row"><span class="detail-label">Warranty End</span><span
+                            class="detail-value"><?= displayDate($asset['warranty_end']) ?></span></div>
 
                     <p class="text-muted small mb-0 mt-3">
-                        Finance supplier, PO number, price, and purchase date are shown in Asset Information above. Purchase Cost remains available here for accounting and depreciation calculations.
+                        Finance supplier, PO number, price, and purchase date are shown in Asset Information above.
+                        Purchase Cost remains available here for accounting and depreciation calculations.
                     </p>
 
                 </div>
@@ -2874,87 +2898,325 @@ function displayDate(
 
         </div>
 
-        <!-- Depreciation -->
+        <!-- Depreciation: Finance (Asset Manager) only -->
+        <?php if ($authorization->canAccessAssetMaterialAreas()): ?>
 
-        <div class="col-lg-6">
+            <div class="col-lg-6">
 
-            <div class="card shadow-sm border-0 h-100">
+                <div class="card shadow-sm border-0 h-100">
 
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
 
-                    <h5 class="mb-0">
-                        <i class="fa-solid fa-chart-line text-teal me-2"></i>
-                        Depreciation
-                    </h5>
+                        <h5 class="mb-0">
+                            <i class="fa-solid fa-chart-line text-teal me-2"></i>
+                            Depreciation
+                        </h5>
 
-                    <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2">
+
+                            <?php if ($depreciationSchedule): ?>
+
+                                <?php if (
+                                    $authorization->canAccessAssetMaterialAreas()
+                                    && strtolower(
+                                        (string) (
+                                            $depreciationSchedule['schedule_status']
+                                            ?? ''
+                                        )
+                                    ) === 'active'
+                                ): ?>
+
+                                    <button type="button" class="btn btn-sm btn-primary" id="postDepreciationButton"
+                                        data-schedule-id="<?= e(
+                                            (string) $depreciationSchedule['id']
+                                        ) ?>">
+                                        <i class="fa-solid fa-plus me-1"></i>
+                                        Post Depreciation
+                                    </button>
+
+                                <?php endif; ?>
+
+                                <?php
+                                $depreciationStatus =
+                                    strtolower(
+                                        (string) (
+                                            $depreciationSchedule['schedule_status']
+                                            ?? 'active'
+                                        )
+                                    );
+
+                                $depreciationStatusClass = match (
+                                $depreciationStatus
+                                ) {
+                                    'active' => 'bg-success',
+                                    'completed' => 'bg-secondary',
+                                    'cancelled' => 'bg-danger',
+                                    default => 'bg-secondary',
+                                };
+                                ?>
+
+                                <span class="badge <?= e(
+                                    $depreciationStatusClass
+                                ) ?>">
+                                    <?= e(
+                                        ucfirst($depreciationStatus)
+                                    ) ?>
+                                </span>
+
+                            <?php else: ?>
+
+                                <?php if ($authorization->canAccessAssetMaterialAreas()): ?>
+
+                                    <button type="button" class="btn btn-sm btn-primary" id="createDepreciationButton"
+                                        data-asset-id="<?= e(
+                                            (string) $asset['id']
+                                        ) ?>" data-start-date="<?= e(
+                                             (string) (
+                                                 $asset['purchase_date'] ?? ''
+                                             )
+                                         ) ?>">
+                                        <i class="fa-solid fa-plus me-1"></i>
+                                        Create Schedule
+                                    </button>
+
+                                <?php endif; ?>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
 
                         <?php if ($depreciationSchedule): ?>
 
-                            <?php if (
-                                $authorization->canAccessAssetMaterialAreas()
-                                && strtolower(
-                                    (string) (
-                                        $depreciationSchedule['schedule_status']
-                                        ?? ''
-                                    )
-                                ) === 'active'
-                            ): ?>
+                            <div class="detail-row">
 
-                                <button type="button" class="btn btn-sm btn-primary" id="postDepreciationButton"
-                                    data-schedule-id="<?= e(
-                                        (string) $depreciationSchedule['id']
-                                    ) ?>">
-                                    <i class="fa-solid fa-plus me-1"></i>
-                                    Post Depreciation
-                                </button>
+                                <span class="detail-label">
+                                    Method
+                                </span>
 
-                            <?php endif; ?>
+                                <span class="detail-value">
+                                    <?= e(
+                                        ucwords(
+                                            str_replace(
+                                                '_',
+                                                ' ',
+                                                (string) (
+                                                    $depreciationSchedule[
+                                                        'depreciation_method'
+                                                    ]
+                                                    ?? '—'
+                                                )
+                                            )
+                                        )
+                                    ) ?>
+                                </span>
 
-                            <?php
-                            $depreciationStatus =
-                                strtolower(
-                                    (string) (
-                                        $depreciationSchedule['schedule_status']
-                                        ?? 'active'
-                                    )
-                                );
+                            </div>
 
-                            $depreciationStatusClass = match (
-                            $depreciationStatus
-                            ) {
-                                'active' => 'bg-success',
-                                'completed' => 'bg-secondary',
-                                'cancelled' => 'bg-danger',
-                                default => 'bg-secondary',
-                            };
-                            ?>
+                            <div class="detail-row">
 
-                            <span class="badge <?= e(
-                                $depreciationStatusClass
-                            ) ?>">
-                                <?= e(
-                                    ucfirst($depreciationStatus)
-                                ) ?>
-                            </span>
+                                <span class="detail-label">
+                                    Start Date
+                                </span>
+
+                                <span class="detail-value">
+                                    <?= displayDate(
+                                        $depreciationSchedule['start_date']
+                                        ?? null
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Useful Life
+                                </span>
+
+                                <span class="detail-value">
+
+                                    <?= e(
+                                        number_format(
+                                            (float) (
+                                                $depreciationSchedule[
+                                                    'useful_life_years'
+                                                ]
+                                                ?? 0
+                                            ),
+                                            2
+                                        )
+                                    ) ?>
+
+                                    years
+
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Original Cost
+                                </span>
+
+                                <span class="detail-value detail-money">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'original_cost'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Salvage Value
+                                </span>
+
+                                <span class="detail-value detail-money">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'salvage_value'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Depreciable Amount
+                                </span>
+
+                                <span class="detail-value detail-money">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'depreciable_amount'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Annual Depreciation
+                                </span>
+
+                                <span class="detail-value detail-money">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'annual_depreciation'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Monthly Depreciation
+                                </span>
+
+                                <span class="detail-value detail-money">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'monthly_depreciation'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Accumulated Depreciation
+                                </span>
+
+                                <span class="detail-value detail-money">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'accumulated_depreciation'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="detail-row">
+
+                                <span class="detail-label">
+                                    Current Book Value
+                                </span>
+
+                                <span class="detail-value detail-money fw-semibold">
+                                    PHP
+                                    <?= number_format(
+                                        (float) (
+                                            $depreciationSchedule[
+                                                'current_book_value'
+                                            ]
+                                            ?? 0
+                                        ),
+                                        2
+                                    ) ?>
+                                </span>
+
+                            </div>
 
                         <?php else: ?>
 
-                            <?php if ($authorization->canAccessAssetMaterialAreas()): ?>
+                            <div class="text-center py-4">
 
-                                <button type="button" class="btn btn-sm btn-primary" id="createDepreciationButton"
-                                    data-asset-id="<?= e(
-                                        (string) $asset['id']
-                                    ) ?>" data-start-date="<?= e(
-                                         (string) (
-                                             $asset['purchase_date'] ?? ''
-                                         )
-                                     ) ?>">
-                                    <i class="fa-solid fa-plus me-1"></i>
-                                    Create Schedule
-                                </button>
+                                <div class="text-muted mb-3">
+                                    <i class="fa-solid fa-chart-line fa-2x"></i>
+                                </div>
 
-                            <?php endif; ?>
+                                <p class="text-muted mb-0">
+                                    No active depreciation schedule.
+                                </p>
+
+                            </div>
 
                         <?php endif; ?>
 
@@ -2962,233 +3224,198 @@ function displayDate(
 
                 </div>
 
-                <div class="card-body">
+            </div>
 
-                    <?php if ($depreciationSchedule): ?>
+            <!-- Depreciation History -->
 
-                        <div class="detail-row">
+            <div class="card shadow-sm border-0 mt-4">
 
-                            <span class="detail-label">
-                                Method
-                            </span>
+                <div class="card-header bg-white">
 
-                            <span class="detail-value">
-                                <?= e(
-                                    ucwords(
-                                        str_replace(
-                                            '_',
-                                            ' ',
+                    <h5 class="mb-0">
+                        <i class="fa-solid fa-clock-rotate-left text-teal me-2"></i>
+                        Depreciation History
+                    </h5>
+
+                </div>
+
+                <div class="card-body p-0">
+
+                    <?php if (!empty($depreciationHistory)): ?>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle mb-0">
+
+                                <thead class="table-light">
+
+                                    <tr>
+                                        <th>Period</th>
+                                        <th>Depreciation</th>
+                                        <th>Accumulated</th>
+                                        <th>Book Value</th>
+                                        <th>Status</th>
+                                        <th>Posted By</th>
+                                        <th>Posted At</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <?php foreach ($depreciationHistory as $entry): ?>
+
+                                        <?php
+                                        $entryStatus = strtolower(
                                             (string) (
-                                                $depreciationSchedule[
-                                                    'depreciation_method'
-                                                ]
-                                                ?? '—'
+                                                $entry['entry_status'] ?? 'posted'
                                             )
-                                        )
-                                    )
-                                ) ?>
-                            </span>
+                                        );
 
-                        </div>
+                                        $entryStatusClass = match ($entryStatus) {
+                                            'posted' => 'bg-success',
+                                            'reversed' => 'bg-danger',
+                                            default => 'bg-secondary',
+                                        };
+                                        ?>
 
-                        <div class="detail-row">
+                                        <tr>
 
-                            <span class="detail-label">
-                                Start Date
-                            </span>
+                                            <td>
+                                                <div>
+                                                    <?= displayDate(
+                                                        $entry['period_start'] ?? null
+                                                    ) ?>
+                                                </div>
 
-                            <span class="detail-value">
-                                <?= displayDate(
-                                    $depreciationSchedule['start_date']
-                                    ?? null
-                                ) ?>
-                            </span>
+                                                <div class="text-muted small">
+                                                    to
+                                                    <?= displayDate(
+                                                        $entry['period_end'] ?? null
+                                                    ) ?>
+                                                </div>
+                                            </td>
 
-                        </div>
+                                            <td class="detail-money">
+                                                PHP
+                                                <?= number_format(
+                                                    (float) (
+                                                        $entry[
+                                                            'depreciation_amount'
+                                                        ] ?? 0
+                                                    ),
+                                                    2
+                                                ) ?>
+                                            </td>
 
-                        <div class="detail-row">
+                                            <td class="detail-money">
+                                                PHP
+                                                <?= number_format(
+                                                    (float) (
+                                                        $entry[
+                                                            'accumulated_depreciation'
+                                                        ] ?? 0
+                                                    ),
+                                                    2
+                                                ) ?>
+                                            </td>
 
-                            <span class="detail-label">
-                                Useful Life
-                            </span>
+                                            <td class="detail-money fw-semibold">
+                                                PHP
+                                                <?= number_format(
+                                                    (float) (
+                                                        $entry[
+                                                            'book_value_after'
+                                                        ] ?? 0
+                                                    ),
+                                                    2
+                                                ) ?>
+                                            </td>
 
-                            <span class="detail-value">
+                                            <td>
+                                                <span class="badge <?= e(
+                                                    $entryStatusClass
+                                                ) ?>">
+                                                    <?= e(
+                                                        ucfirst($entryStatus)
+                                                    ) ?>
+                                                </span>
+                                            </td>
 
-                                <?= e(
-                                    number_format(
-                                        (float) (
-                                            $depreciationSchedule[
-                                                'useful_life_years'
-                                            ]
-                                            ?? 0
-                                        ),
-                                        2
-                                    )
-                                ) ?>
+                                            <td>
+                                                <?php
+                                                $postedByName = trim(
+                                                    (string) (
+                                                        ($entry['posted_by_first_name'] ?? '')
+                                                        . ' '
+                                                        . ($entry['posted_by_last_name'] ?? '')
+                                                    )
+                                                );
 
-                                years
+                                                $postedByEmployeeNumber = trim(
+                                                    (string) (
+                                                        $entry['posted_by_employee_id']
+                                                        ?? ''
+                                                    )
+                                                );
+                                                ?>
 
-                            </span>
+                                                <?php if ($postedByName !== ''): ?>
 
-                        </div>
+                                                    <div>
+                                                        <?= e($postedByName) ?>
+                                                    </div>
 
-                        <div class="detail-row">
+                                                    <?php if ($postedByEmployeeNumber !== ''): ?>
 
-                            <span class="detail-label">
-                                Original Cost
-                            </span>
+                                                        <div class="text-muted small">
+                                                            <?= e($postedByEmployeeNumber) ?>
+                                                        </div>
 
-                            <span class="detail-value detail-money">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'original_cost'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
+                                                    <?php endif; ?>
 
-                        </div>
+                                                <?php elseif ($postedByEmployeeNumber !== ''): ?>
 
-                        <div class="detail-row">
+                                                    <?= e($postedByEmployeeNumber) ?>
 
-                            <span class="detail-label">
-                                Salvage Value
-                            </span>
+                                                <?php else: ?>
 
-                            <span class="detail-value detail-money">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'salvage_value'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
+                                                    —
 
-                        </div>
+                                                <?php endif; ?>
+                                            </td>
 
-                        <div class="detail-row">
+                                            <td>
+                                                <?= e(
+                                                    !empty($entry['posted_at'])
+                                                    ? date(
+                                                        'M d, Y h:i A',
+                                                        strtotime((string) $entry['posted_at'])
+                                                    )
+                                                    : '—'
+                                                ) ?>
+                                            </td>
 
-                            <span class="detail-label">
-                                Depreciable Amount
-                            </span>
+                                        </tr>
 
-                            <span class="detail-value detail-money">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'depreciable_amount'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
+                                    <?php endforeach; ?>
 
-                        </div>
+                                </tbody>
 
-                        <div class="detail-row">
-
-                            <span class="detail-label">
-                                Annual Depreciation
-                            </span>
-
-                            <span class="detail-value detail-money">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'annual_depreciation'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
-
-                        </div>
-
-                        <div class="detail-row">
-
-                            <span class="detail-label">
-                                Monthly Depreciation
-                            </span>
-
-                            <span class="detail-value detail-money">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'monthly_depreciation'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
-
-                        </div>
-
-                        <div class="detail-row">
-
-                            <span class="detail-label">
-                                Accumulated Depreciation
-                            </span>
-
-                            <span class="detail-value detail-money">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'accumulated_depreciation'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
-
-                        </div>
-
-                        <div class="detail-row">
-
-                            <span class="detail-label">
-                                Current Book Value
-                            </span>
-
-                            <span class="detail-value detail-money fw-semibold">
-                                PHP
-                                <?= number_format(
-                                    (float) (
-                                        $depreciationSchedule[
-                                            'current_book_value'
-                                        ]
-                                        ?? 0
-                                    ),
-                                    2
-                                ) ?>
-                            </span>
+                            </table>
 
                         </div>
 
                     <?php else: ?>
 
-                        <div class="text-center py-4">
+                        <div class="text-center py-5">
 
                             <div class="text-muted mb-3">
-                                <i class="fa-solid fa-chart-line fa-2x"></i>
+                                <i class="fa-solid fa-clock-rotate-left fa-2x"></i>
                             </div>
 
                             <p class="text-muted mb-0">
-                                No active depreciation schedule.
+                                No depreciation entries have been posted yet.
                             </p>
 
                         </div>
@@ -3199,207 +3426,7 @@ function displayDate(
 
             </div>
 
-        </div>
-
-        <!-- Depreciation History -->
-
-        <div class="card shadow-sm border-0 mt-4">
-
-            <div class="card-header bg-white">
-
-                <h5 class="mb-0">
-                    <i class="fa-solid fa-clock-rotate-left text-teal me-2"></i>
-                    Depreciation History
-                </h5>
-
-            </div>
-
-            <div class="card-body p-0">
-
-                <?php if (!empty($depreciationHistory)): ?>
-
-                    <div class="table-responsive">
-
-                        <table class="table table-hover align-middle mb-0">
-
-                            <thead class="table-light">
-
-                                <tr>
-                                    <th>Period</th>
-                                    <th>Depreciation</th>
-                                    <th>Accumulated</th>
-                                    <th>Book Value</th>
-                                    <th>Status</th>
-                                    <th>Posted By</th>
-                                    <th>Posted At</th>
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                                <?php foreach ($depreciationHistory as $entry): ?>
-
-                                    <?php
-                                    $entryStatus = strtolower(
-                                        (string) (
-                                            $entry['entry_status'] ?? 'posted'
-                                        )
-                                    );
-
-                                    $entryStatusClass = match ($entryStatus) {
-                                        'posted' => 'bg-success',
-                                        'reversed' => 'bg-danger',
-                                        default => 'bg-secondary',
-                                    };
-                                    ?>
-
-                                    <tr>
-
-                                        <td>
-                                            <div>
-                                                <?= displayDate(
-                                                    $entry['period_start'] ?? null
-                                                ) ?>
-                                            </div>
-
-                                            <div class="text-muted small">
-                                                to
-                                                <?= displayDate(
-                                                    $entry['period_end'] ?? null
-                                                ) ?>
-                                            </div>
-                                        </td>
-
-                                        <td class="detail-money">
-                                            PHP
-                                            <?= number_format(
-                                                (float) (
-                                                    $entry[
-                                                        'depreciation_amount'
-                                                    ] ?? 0
-                                                ),
-                                                2
-                                            ) ?>
-                                        </td>
-
-                                        <td class="detail-money">
-                                            PHP
-                                            <?= number_format(
-                                                (float) (
-                                                    $entry[
-                                                        'accumulated_depreciation'
-                                                    ] ?? 0
-                                                ),
-                                                2
-                                            ) ?>
-                                        </td>
-
-                                        <td class="detail-money fw-semibold">
-                                            PHP
-                                            <?= number_format(
-                                                (float) (
-                                                    $entry[
-                                                        'book_value_after'
-                                                    ] ?? 0
-                                                ),
-                                                2
-                                            ) ?>
-                                        </td>
-
-                                        <td>
-                                            <span class="badge <?= e(
-                                                $entryStatusClass
-                                            ) ?>">
-                                                <?= e(
-                                                    ucfirst($entryStatus)
-                                                ) ?>
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <?php
-                                            $postedByName = trim(
-                                                (string) (
-                                                    ($entry['posted_by_first_name'] ?? '')
-                                                    . ' '
-                                                    . ($entry['posted_by_last_name'] ?? '')
-                                                )
-                                            );
-
-                                            $postedByEmployeeNumber = trim(
-                                                (string) (
-                                                    $entry['posted_by_employee_id']
-                                                    ?? ''
-                                                )
-                                            );
-                                            ?>
-
-                                            <?php if ($postedByName !== ''): ?>
-
-                                                <div>
-                                                    <?= e($postedByName) ?>
-                                                </div>
-
-                                                <?php if ($postedByEmployeeNumber !== ''): ?>
-
-                                                    <div class="text-muted small">
-                                                        <?= e($postedByEmployeeNumber) ?>
-                                                    </div>
-
-                                                <?php endif; ?>
-
-                                            <?php elseif ($postedByEmployeeNumber !== ''): ?>
-
-                                                <?= e($postedByEmployeeNumber) ?>
-
-                                            <?php else: ?>
-
-                                                —
-
-                                            <?php endif; ?>
-                                        </td>
-
-                                        <td>
-                                            <?= e(
-                                                !empty($entry['posted_at'])
-                                                ? date(
-                                                    'M d, Y h:i A',
-                                                    strtotime((string) $entry['posted_at'])
-                                                )
-                                                : '—'
-                                            ) ?>
-                                        </td>
-
-                                    </tr>
-
-                                <?php endforeach; ?>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                <?php else: ?>
-
-                    <div class="text-center py-5">
-
-                        <div class="text-muted mb-3">
-                            <i class="fa-solid fa-clock-rotate-left fa-2x"></i>
-                        </div>
-
-                        <p class="text-muted mb-0">
-                            No depreciation entries have been posted yet.
-                        </p>
-
-                    </div>
-
-                <?php endif; ?>
-
-            </div>
-
-        </div>
+        <?php endif; ?>
 
         <!-- Create Depreciation Schedule Modal -->
 
@@ -3441,6 +3468,9 @@ function displayDate(
 
                             <div class="form-text">
                                 The purchase date is used by default.
+                                If depreciation was already recorded for this asset, use
+                                <a href="<?= e(base_url('/public/reports/depreciation_setup.php')) ?>">Depreciation Setup</a>
+                                instead.
                             </div>
 
                         </div>
